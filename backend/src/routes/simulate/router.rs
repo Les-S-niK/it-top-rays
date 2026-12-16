@@ -1,9 +1,20 @@
-use axum::{extract::Path, response::IntoResponse, routing::get, Json, Router};
+use axum::{extract::DefaultBodyLimit, routing::post, Json, Router};
+use tower_http::cors::CorsLayer;
+
+use crate::models::simulation::request::SimulationRequest;
+use crate::models::simulation::response::SimulationResponse;
+use crate::routes::simulate::service;
+
+/// Максимальный размер тела запроса — 1 МиБ.
+const MAX_BODY_SIZE_BYTES: usize = 1024 * 1024;
 
 pub(crate) async fn get_router() -> Router {
-    Router::new().route("/", get(hello))
+    Router::new()
+        .route("/api/simulate", post(simulate))
+        .layer(DefaultBodyLimit::max(MAX_BODY_SIZE_BYTES))
+        .layer(CorsLayer::permissive())
 }
 
-async fn hello() -> &'static str {
-    "Hello"
+async fn simulate(Json(request): Json<SimulationRequest>) -> Json<SimulationResponse> {
+    Json(service::simulate(request))
 }
