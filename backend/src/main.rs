@@ -1,5 +1,6 @@
 mod models;
 mod routes;
+mod service;
 mod utils;
 
 use std::net::SocketAddr;
