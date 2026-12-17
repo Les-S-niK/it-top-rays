@@ -225,3 +225,148 @@ fn random_unit() -> f64 {
     (bits >> 11) as f64 / (1u64 << 53) as f64
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EPS: f64 = 1e-9;
+
+    #[track_caller]
+    fn assert_approx(actual: f64, expected: f64) {
+        assert!(
+            (actual - expected).abs() <= EPS,
+            "expected {expected}, got {actual} (diff = {})",
+            (actual - expected).abs()
+        );
+    }
+
+    #[track_caller]
+    fn assert_point(actual: Vec2, expected: Vec2) {
+        assert_approx(actual.x, expected.x);
+        assert_approx(actual.y, expected.y);
+    }
+
+    #[track_caller]
+    fn assert_points(actual: &[Vec2], expected: &[Vec2]) {
+        assert_eq!(actual.len(), expected.len());
+        for (actual, expected) in actual.iter().zip(expected) {
+            assert_point(*actual, *expected);
+        }
+    }
+
+    fn square(x: f64, y: f64, size: f64) -> SceneObject {
+        SceneObject::Square {
+            id: "square".to_string(),
+            x,
+            y,
+            size,
+        }
+    }
+
+    #[test]
+    fn empty_scene_terminates_at_max_distance() {
+        let outcome = trace_ray(Vec2::new(0.0, 0.0), Vec2::new(1.0, 0.0), &[], 0.5, 5, 100.0);
+
+        assert_points(
+            &outcome.points,
+            &[Vec2::new(0.0, 0.0), Vec2::new(100.0, 0.0)],
+        );
+        assert_eq!(outcome.bounces, 0);
+        assert!(!outcome.absorbed);
+        assert_eq!(outcome.reason, TerminationReason::MaxDistance);
+    }
+
+    #[test]
+    fn reflection_chance_zero_absorbs_at_first_hit() {
+        let objects = vec![square(10.0, -5.0, 10.0)];
+
+        let outcome = trace_ray(
+            Vec2::new(0.0, 0.0),
+            Vec2::new(1.0, 0.0),
+            &objects,
+            0.0,
+            5,
+            100.0,
+        );
+
+        assert_points(
+            &outcome.points,
+            &[Vec2::new(0.0, 0.0), Vec2::new(10.0, 0.0)],
+        );
+        assert_eq!(outcome.bounces, 0);
+        assert!(outcome.absorbed);
+        assert_eq!(outcome.reason, TerminationReason::Absorbed);
+    }
+
+    #[test]
+    fn reflection_chance_one_reflects_off_square() {
+        let objects = vec![square(10.0, -5.0, 10.0)];
+
+        let outcome = trace_ray(
+            Vec2::new(0.0, 0.0),
+            Vec2::new(1.0, 0.0),
+            &objects,
+            1.0,
+            5,
+            100.0,
+        );
+
+        assert_points(
+            &outcome.points,
+            &[
+                Vec2::new(0.0, 0.0),
+                Vec2::new(10.0, 0.0),
+                Vec2::new(-80.0, 0.0),
+            ],
+        );
+        assert_eq!(outcome.bounces, 1);
+        assert!(!outcome.absorbed);
+        assert_eq!(outcome.reason, TerminationReason::MaxDistance);
+    }
+
+    #[test]
+    fn max_bounces_terminates_reflected_path() {
+        let objects = vec![square(0.0, 0.0, 10.0)];
+
+        let outcome = trace_ray(
+            Vec2::new(5.0, 5.0),
+            Vec2::new(1.0, 0.0),
+            &objects,
+            1.0,
+            2,
+            100.0,
+        );
+
+        assert_points(
+            &outcome.points,
+            &[
+                Vec2::new(5.0, 5.0),
+                Vec2::new(10.0, 5.0),
+                Vec2::new(0.0, 5.0),
+                Vec2::new(10.0, 5.0),
+            ],
+        );
+        assert_eq!(outcome.bounces, 2);
+        assert!(!outcome.absorbed);
+        assert_eq!(outcome.reason, TerminationReason::MaxBounces);
+    }
+
+    #[test]
+    fn max_distance_stops_before_square() {
+        let objects = vec![square(10.0, -5.0, 10.0)];
+
+        let outcome = trace_ray(
+            Vec2::new(0.0, 0.0),
+            Vec2::new(1.0, 0.0),
+            &objects,
+            0.0,
+            5,
+            5.0,
+        );
+
+        assert_points(&outcome.points, &[Vec2::new(0.0, 0.0), Vec2::new(5.0, 0.0)]);
+        assert_eq!(outcome.bounces, 0);
+        assert!(!outcome.absorbed);
+        assert_eq!(outcome.reason, TerminationReason::MaxDistance);
+    }
+}
