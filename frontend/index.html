@@ -1,16 +1,27 @@
 <!doctype html>
-<html lang="en">
-
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ray-sim-frontend</title>
+  <title>Симуляция распространения света</title>
 </head>
-
 <body>
-  <div id="app"></div>
+  <div id="app">
+    <aside id="control-panel">
+      <h2>Панель управления</h2>
+    </aside>
+
+    <main id="workspace">
+      <div id="canvas-container">
+        <canvas id="scene-canvas"></canvas>
+        <canvas id="result-canvas"></canvas>
+      </div>
+    </main>
+
+    <footer id="status-bar">Готово</footer>
+  </div>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
-
 </html>
