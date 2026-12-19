@@ -56,3 +56,110 @@ html, body, #app {
   padding: 6px 12px;
   font-size: 13px;
 }
+
+.panel-section {
+  margin-bottom: 16px;
+}
+
+.panel-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #546e7a;
+  margin-bottom: 8px;
+}
+
+.tool-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tool-button {
+  padding: 8px 6px;
+  border: 1px solid #b0bec5;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #263238;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tool-button:hover {
+  background: #f5f7f8;
+}
+
+.tool-button.active {
+  background: #37474f;
+  border-color: #263238;
+  color: #ffffff;
+}
+
+.field {
+  margin-bottom: 10px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: #263238;
+  margin-bottom: 4px;
+}
+
+.field input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #b0bec5;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #263238;
+  font-size: 13px;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #c62828;
+  background: #ffebee;
+}
+
+.field-error {
+  min-height: 16px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #c62828;
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-button {
+  padding: 8px 10px;
+  border: 1px solid #b0bec5;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #263238;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.action-button:hover {
+  background: #f5f7f8;
+}
+
+.action-button.primary {
+  background: #f57c00;
+  border-color: #ef6c00;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.action-button.primary:hover {
+  background: #ef6c00;
+}
+.panel-blocked {
+  opacity: 0.6;
+  pointer-events: none;
+}
