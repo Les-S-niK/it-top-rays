@@ -25,8 +25,8 @@ function resizeCanvas(canvas: HTMLCanvasElement): void {
 }
 
 function resizeAll(): void {
-  resizeCanvas(sceneCanvas);
-  resizeCanvas(resultCanvas);
+    if (sceneCanvas) resizeCanvas(sceneCanvas);
+    if (resultCanvas) resizeCanvas(resultCanvas);
 }
 
 resizeAll();
