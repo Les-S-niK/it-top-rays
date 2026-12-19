@@ -159,3 +159,7 @@ html, body, #app {
 .action-button.primary:hover {
   background: #ef6c00;
 }
+.panel-blocked {
+  opacity: 0.6;
+  pointer-events: none;
+}
