@@ -1,12 +1,30 @@
 import "./style.css";
+import { createSceneModel } from "./scene/model";
+import { renderScene } from "./scene/renderer";
+import { createTools } from "./scene/tools";
+import { createPanel } from "./scene/panel";
 
-const sceneCanvas = document.getElementById("scene-canvas") as HTMLCanvasElement | null;
-const resultCanvas = document.getElementById("result-canvas") as HTMLCanvasElement | null;
-const statusBar = document.getElementById("status-bar");
-
-if (!sceneCanvas || !resultCanvas || !statusBar) {
-  throw new Error("Не найдены элементы разметки");
+function requireElement<T extends HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) {
+    throw new Error(`Не найден элемент #${id}`);
+  }
+  return el as T;
 }
+
+function requireContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Не удалось получить 2D-контекст");
+  }
+  return ctx;
+}
+
+const sceneCanvas = requireElement<HTMLCanvasElement>("scene-canvas");
+const resultCanvas = requireElement<HTMLCanvasElement>("result-canvas");
+const panelElement = requireElement<HTMLElement>("panel");
+
+const sceneCtx = requireContext(sceneCanvas);
 
 function resizeCanvas(canvas: HTMLCanvasElement): void {
   const dpr = window.devicePixelRatio || 1;
@@ -24,17 +42,37 @@ function resizeCanvas(canvas: HTMLCanvasElement): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+const model = createSceneModel();
+
+function render(): void {
+  renderScene(sceneCtx, model.getState());
+}
+
 function resizeAll(): void {
-    if (sceneCanvas) resizeCanvas(sceneCanvas);
-    if (resultCanvas) resizeCanvas(resultCanvas);
+  resizeCanvas(sceneCanvas);
+  resizeCanvas(resultCanvas);
+  const rect = sceneCanvas.getBoundingClientRect();
+  model.setSceneSize(rect.width, rect.height);
+  render();
 }
 
 resizeAll();
 window.addEventListener("resize", resizeAll);
 
-sceneCanvas.addEventListener("click", (event) => {
-  const rect = sceneCanvas.getBoundingClientRect();
-  const x = Math.round(event.clientX - rect.left);
-  const y = Math.round(event.clientY - rect.top);
-  statusBar.textContent = `Клик: x=${x}, y=${y}`;
+const tools = createTools({
+  canvas: sceneCanvas,
+  model,
+  onChange: render,
+});
+
+createPanel({
+  panel: panelElement,
+  model,
+  tools,
+  onRun: (request) => {
+    console.log("RUN request:", request);
+  },
+  onClearResult: () => {
+    console.log("CLEAR result");
+  },
 });
