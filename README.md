@@ -103,8 +103,8 @@ Backend:
 ```
 cd backend
 cargo run
-Сервер запустится на http://localhost:8090.
 ```
+Сервер запустится на http://localhost:8090.
 
 Frontend:
 
