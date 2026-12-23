@@ -70,7 +70,7 @@ Frontend (TypeScript + Vite)
 Точка входа: main.ts, который интегрирует симуляцию с бэкендом и исправляет координаты сцены.
 
 ### 4. Структура репозитория
-text
+```
 it-top-rays/
 ├── backend/
 │   ├── src/
@@ -92,9 +92,9 @@ it-top-rays/
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── vite.config.ts
-├── TechnicalTask.md         # ТЗ
+├── TechnicalTask.md
 └── README.md
-
+```
 ### 5. Запуск проекта
 (Инструкции по запуску в репозитории не приведены, ниже — типовая последовательность для такого стека.)
 
